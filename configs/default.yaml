@@ -1,0 +1,9 @@
+app:
+  top_k: 5
+  clip_duration_seconds: 4.0
+  sample_video_dir: assets/sample_videos
+  label_file: assets/labels/kinetics_400.txt
+model:
+  hub_repo: facebookresearch/pytorchvideo
+  hub_entry: slowfast_r50
+  use_gpu: true

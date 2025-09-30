@@ -1,0 +1,47 @@
+[project]
+name = "pyslowfast-app"
+version = "0.1.0"
+description = "Streamlit-based action recognition demo using PySlowFast"
+authors = [{ name = "Mutomasa Lab" }]
+requires-python = ">=3.10"
+dependencies = [
+  "streamlit>=1.32",
+  "torch>=2.1",
+  "torchvision>=0.16",
+  "torchaudio>=2.1",
+  "pytorchvideo>=0.1.5",
+  "opencv-python-headless>=4.8",
+  "av>=10.0",
+  "numpy>=1.24",
+  "pandas>=2.1",
+  "python-dotenv>=1.0",
+  "pyslowfast"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+  "pytest-cov>=4.1",
+  "ruff>=0.1.9",
+  "black>=23.12",
+  "mypy>=1.7"
+]
+
+[tool.uv]
+dev-dependencies = [
+  "pytest>=7.4",
+  "pytest-cov>=4.1",
+  "ruff>=0.1.9",
+  "black>=23.12",
+  "mypy>=1.7"
+]
+
+[tool.uv.sources]
+pyslowfast = { git = "https://github.com/facebookresearch/SlowFast", subdirectory = "slowfast" }
+
+[tool.uv.scripts]
+app = "streamlit run slowfast_app/ui/streamlit_app.py"
+lint = "ruff check slowfast_app"
+format = "black slowfast_app"
+test = "pytest"
+download-assets = "python scripts/download_assets.py"
