@@ -1,0 +1,34 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.dylib
+
+# Virtual environments and tooling
+.venv/
+.python-version
+.uv/
+.uv-cache/
+
+# Environment variables
+.env
+.env.*
+*.env
+
+# Streamlit cache
+.streamlit/
+
+# Torch Hub cache
+./torch_hub/
+torch_hub/
+
+# Downloaded assets
+assets/sample_videos/*
+!assets/sample_videos/.gitkeep
+assets/labels/*
+!assets/labels/.gitkeep
+kinetics_400.txt
+
+# Logs
+*.log

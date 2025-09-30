@@ -3,12 +3,11 @@ from __future__ import annotations
 
 import tempfile
 from pathlib import Path
-from typing import Optional
 
 import streamlit as st
 import torch
 
-from slowfast_app.io.video_utils import ensure_path, list_sample_videos
+from slowfast_app.io.video_utils import ensure_path
 from slowfast_app.models.slowfast_loader import (
     SlowFastArtifacts,
     load_label_map,
@@ -43,21 +42,12 @@ def _select_device() -> str:
     return st.sidebar.selectbox("Inference device", options, index=0)
 
 
-def _pick_video(sample_videos: list[Path]) -> Optional[Path]:
-    mode = st.radio(
-        "Video source",
-        ["Sample clip", "Upload"],
-        format_func=lambda label: "Use sample clip" if label == "Sample clip" else "Upload your own",
+def _pick_video() -> Path | None:
+    uploaded = st.file_uploader(
+        "動画ファイルをアップロード (.mp4/.mov/.avi/.mkv)",
+        type=["mp4", "mov", "avi", "mkv"],
+        accept_multiple_files=False,
     )
-    if mode == "Sample clip":
-        if not sample_videos:
-            st.info("No sample videos detected. Run `uv run download-assets` or place clips in assets/sample_videos/.")
-            return None
-        labels = {video.name: video for video in sample_videos}
-        choice = st.selectbox("Choose a sample", list(labels.keys()))
-        return labels[choice]
-
-    uploaded = st.file_uploader("Upload an .mp4/.mov clip", type=["mp4", "mov", "avi", "mkv"])
     if uploaded is None:
         return None
     suffix = Path(uploaded.name).suffix or ".mp4"
@@ -75,7 +65,7 @@ def main() -> None:
 
     st.sidebar.header("Setup")
     st.sidebar.caption(
-        "Install dependencies with `uv sync` then launch via `uv run app`. Download demo assets with `uv run download-assets`."
+        "Install dependencies with `uv sync`, generate labels via `uv run python scripts/download_assets.py`, then upload a video through this interface using `uv run streamlit run slowfast_app/ui/streamlit_app.py`."
     )
     device_choice = _select_device()
     hub_repo = st.sidebar.text_input(
@@ -106,11 +96,10 @@ def main() -> None:
         )
         st.stop()
 
-    sample_videos = list_sample_videos()
-    video_path = _pick_video(sample_videos)
+    video_path = _pick_video()
 
     if video_path is None:
-        st.info("Select a sample clip or upload your own video to begin.")
+        st.info("推論する動画をアップロードしてください。")
         return
 
     try:

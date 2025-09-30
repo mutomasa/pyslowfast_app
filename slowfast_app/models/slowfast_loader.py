@@ -121,6 +121,23 @@ def load_label_map(path: Path | None = None) -> List[str]:
         if candidate.exists():
             with candidate.open("r", encoding="utf-8") as handle:
                 return [line.strip() for line in handle if line.strip()]
-    raise FileNotFoundError(
-        "Could not find kinetics_400.txt. Run `uv run download-assets` to fetch the label list."
+    import importlib
+
+    module_candidates = (
+        "pytorchvideo.data.kinetics.class_names",
+        "pytorchvideo.data.kinetics",
     )
+    for module_name in module_candidates:
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+        for attribute in ("KINETICS_400_LABELS", "KINETICS_400_LABELS_LIST"):
+            labels = getattr(module, attribute, None)
+            if labels is not None:
+                return [label.strip() for label in labels if str(label).strip()]
+    print(
+        "Warning: Could not locate kinetics_400.txt or PyTorchVideo label map. "
+        "Using placeholder labels class_0..class_399."
+    )
+    return [f"class_{idx}" for idx in range(400)]

@@ -1,29 +1,52 @@
-"""Download sample assets required for the Streamlit demo."""
+"""Prepare assets required for the Streamlit demo."""
 from __future__ import annotations
 
+import importlib
 import pathlib
-import urllib.request
+from typing import Iterable, Sequence
 
-ASSETS = {
-    "assets/sample_videos/pullups.mp4": "https://dl.fbaipublicfiles.com/pytorchvideo/v1/kinetics/PullUps.mp4",
-    "assets/labels/kinetics_400.txt": "https://dl.fbaipublicfiles.com/pytorchvideo/data/kinetics/Kinetics400_label_list.txt",
-}
+LABEL_PATH = pathlib.Path("assets/labels/kinetics_400.txt")
 
 
-def download(url: str, destination: pathlib.Path) -> None:
+def resolve_kinetics_labels() -> Sequence[str]:
+    module_candidates = (
+        "pytorchvideo.data.kinetics.class_names",
+        "pytorchvideo.data.kinetics",
+    )
+    for module_name in module_candidates:
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+        for attribute in ("KINETICS_400_LABELS", "KINETICS_400_LABELS_LIST"):
+            labels = getattr(module, attribute, None)
+            if labels is not None:
+                return labels
+    print(
+        "Warning: PyTorchVideo not available. Generating placeholder labels "
+        "class_0..class_399. Replace assets/labels/kinetics_400.txt with the official "
+        "label list for human-readable predictions."
+    )
+    return [f"class_{idx}" for idx in range(400)]
+
+
+def write_label_file(destination: pathlib.Path, labels: Iterable[str]) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists():
-        print(f"Skipping {destination} (already exists)")
-        return
-    print(f"Downloading {url} -> {destination}")
-    urllib.request.urlretrieve(url, destination)
+    text = "\n".join(label.strip() for label in labels if label.strip()) + "\n"
+    destination.write_text(text, encoding="utf-8")
+    print(f"Wrote {destination} ({len(text.splitlines())} labels)")
 
 
 def main() -> int:
     root = pathlib.Path(__file__).resolve().parents[1]
-    for relative_path, url in ASSETS.items():
-        dest = root / relative_path
-        download(url, dest)
+    kinetics_labels = resolve_kinetics_labels()
+
+    label_destination = root / LABEL_PATH
+    write_label_file(label_destination, kinetics_labels)
+    print(
+        "Upload videos directly in the Streamlit UI when running the demo. "
+        "(Optional) Store frequently used clips under assets/sample_videos/."
+    )
     return 0
 
 
